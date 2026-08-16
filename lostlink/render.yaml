@@ -1,0 +1,29 @@
+# Render.com "Blueprint" — deploys the FastAPI backend + free Postgres.
+# Render's free web-service tier and free Postgres (90-day, or use Neon/Supabase
+# free tier for a permanently-free DB — see README "Deployment" section).
+#
+# Usage: push this repo to GitHub, then in Render dashboard choose
+# "New > Blueprint" and point it at the repo. No credit card required for
+# the free tier as of writing; always re-verify current Render pricing.
+
+services:
+  - type: web
+    name: lostlink-backend
+    env: python
+    plan: free
+    rootDir: backend
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lostlink-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_ORIGINS
+        value: "https://your-frontend.vercel.app"
+
+databases:
+  - name: lostlink-db
+    plan: free
